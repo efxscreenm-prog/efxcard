@@ -37,7 +37,24 @@ var abo=false;let cur,logo=$("lg");
 function alertBox(h){$("O").innerHTML=`<div class="ov">${h}<div class="row"><button class="m" onclick="close_()">Fermer</button></div></div>`}
 function close_(){$("O").innerHTML=""}
 /* modèles : mise en page, ornement et teinte */
-function paint(c,k,n,side){const W=c.width=1004,H=c.height=k?1200:650,x=c.getContext("2d"),pro=n>=18,h=k==11?200+n%5*10:(k*40+n*37)%360,L=n%5,O=Math.floor(n/5);
+const PAL=[["#fffaf0","#8a5a00","#1f2937"],["#10231f","#e8c46a","#f4f1e8"],["#f3f6ff","#2740a8","#111a33"],["#2a1430","#ff9e7a","#fdf0ff"],["#eef7f1","#0d7a55","#10271d"]];
+function visite(c,n,side){const W=c.width=1004,H=c.height=650,x=c.getContext("2d"),f=n%10,v=Math.floor(n/10),[bg,ac,ink]=PAL[(v+f)%5],m=v%2;
+x.fillStyle=bg;x.fillRect(0,0,W,H);x.save();if(m){x.translate(W,0);x.scale(-1,1)}if(side)x.globalAlpha=.25;x.fillStyle=x.strokeStyle=ac;x.lineWidth=4+v*2;
+const R=(a,b,w,h)=>x.fillRect(a,b,w,h),C=(a,b,r,fill)=>{x.beginPath();x.arc(a,b,r,0,7);fill?x.fill():x.stroke()},P=p=>{x.beginPath();p.forEach(q=>x.lineTo(...q));x.fill()};
+if(f==0)for(let j=0;j<3;j++){x.globalAlpha*=.7;P([[560,H],[700+j*40,400+j*60-v*20],[790,500+j*40],[890+j*20,330+j*70],[W,470+j*50],[W,H]])}
+if(f==1)for(let j=0;j<3+v%3;j++){x.beginPath();x.moveTo(720+j*28,H);x.arc(850,300,130-j*28,Math.PI,0);x.lineTo(980-j*28,H);x.stroke()}
+if(f==2)for(let i=0;i<14;i++)for(let j=0;j<5;j++)if((i+j+v)%2)R(790+j*44,i*48,40,22);else R(801+j*44,i*48-10,18,42);
+if(f==3)for(let r=60;r<330;r+=40+v*6)C(W-60,90,r);
+if(f==4)for(let i=0;i<8;i++)for(let j=0;j<12;j++)if((i*7+j*3+v)%8>i)R(W-50-i*48,30+j*50,38,38);
+if(f==5)for(let j=0;j<3+v;j++){x.beginPath();for(let a=0;a<=W;a+=8)x.lineTo(a,30+j*14+20*Math.sin(a/(60+v*12)+j/2));x.stroke()}
+if(f==6)for(let i=0;i<=8+v;i++){const t=Math.PI/2*i/(8+v);x.beginPath();x.moveTo(W,H);x.lineTo(W-330*Math.cos(t),H-330*Math.sin(t));x.stroke()}
+if(f==7)for(let i=0;i<9;i++)for(let j=0;j<18;j++)C(W-25-i*36,20+j*36+(i%2)*18,13-i*1.3,1);
+if(f==8)for(let i=0;i<6;i++)R(W-(i+1)*(45+v*3),i*108,(i+1)*(45+v*3),100);
+if(f==9){x.setLineDash([18,12+v*3]);x.strokeRect(24,24,W-48,H-48);R(760,24,4,H-48);C(762,0,44,1);C(762,H,44,1)}
+x.restore();return{W,H,ac,ink}}
+function contacts(n,v,st){const m=Math.floor(n/10)%2,left=m?360:70,T=(t,y,s,f,c)=>({t,x:left,y,s,f,c,b:false,i:false,al:"left"}),F=FN[[4,5,8,10,6][n%5]];
+return[T(v[0],130,60,F,st.ac),T(v[1],205,32,FN[9],st.ink),T("☎  6XX XXX XXX",320,32,FN[8],st.ink),T("✉  vous@email.com",390,32,FN[8],st.ink),T("⌂  Ville, quartier",460,32,FN[8],st.ink),T("⊕  www.votresite.com",530,32,FN[8],st.ink)]}
+function paint(c,k,n,side){if(k==0)return visite(c,n,side);const W=c.width=1004,H=c.height=k?1200:650,x=c.getContext("2d"),pro=n>=18,h=k==11?200+n%5*10:(k*40+n*37)%360,L=n%5,O=Math.floor(n/5);
 const dark=(n+O)%2,bg=`hsl(${h},${k==11?12:pro?55:35}%,${dark?16:94}%)`,ac=k==11?(dark?"#c9ced6":"#4a5568"):pro?`hsl(${40+n%4*5},75%,${dark?62:38}%)`:`hsl(${(h+160)%360},45%,${dark?70:38}%)`;
 if(pro){const g=x.createLinearGradient(0,0,W,H);g.addColorStop(0,bg);g.addColorStop(1,`hsl(${(h+40)%360},${k==11?12:60}%,${dark?9:86}%)`);x.fillStyle=g}else x.fillStyle=bg;x.fillRect(0,0,W,H);
 x.fillStyle=x.strokeStyle=ac;x.lineWidth=5;
@@ -51,7 +68,7 @@ if(L==3){x.beginPath();x.moveTo(0,0);x.lineTo(W*.3,0);x.lineTo(0,H*.35);x.moveTo
 if(L==4)x.strokeRect(100,40,W-200,H-80);
 if(pro){x.globalAlpha=.25;for(let i=0;i<24;i++)dot(i%2?30:W-30,30+i*H/24,12,s);x.globalAlpha=1}
 return{W,H,ac,ink:dark?"#fff":"#17202e"}}
-function items(k,n,side,v,st){const H=st.H,F=FN[(n+k)%15],T=(t,y,z,f,c,xx=502)=>({t,x:xx,y:H*y,s:z,f,c,b:false,i:false,al:"center"});
+function items(k,n,side,v,st){if(k==0&&!side)return contacts(n,v,st);const H=st.H,F=FN[(n+k)%15],T=(t,y,z,f,c,xx=502)=>({t,x:xx,y:H*y,s:z,f,c,b:false,i:false,al:"center"});
 return side?[T(v[0],.45,64,F,st.ac),T(v[1],.6,34,FN[(n+7)%15],st.ink)]:[T(v[0],.3,k?90:64,F,st.ac),T(v[1],.52,k?44:34,FN[6],st.ink),T(v[2],.76,32,FN[8],st.ink)]}
 function render(c,d,side,sel){const st=paint(c,d.k,d.n,side),x=c.getContext("2d");
 if(d.img&&side){x.drawImage(d.img,412,st.H*.1,180,180*d.img.height/d.img.width)}
