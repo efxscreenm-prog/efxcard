@@ -1,0 +1,1 @@
+self.addEventListener('fetch',e=>new URL(e.request.url).origin==location.origin&&e.respondWith(fetch(e.request).then(r=>{const c=r.clone();if(e.request.method=='GET')caches.open('efx').then(k=>k.put(e.request,c));return r}).catch(()=>caches.match(e.request))));
