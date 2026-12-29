@@ -107,26 +107,26 @@ alertBox(`<h2>Mon compte</h2><div class="row"><input id="em" type="email" placeh
 const go=async f=>{const{data,error}=await sb.auth[f]({email:$("em").value,password:$("pw").value});if(error)return $("er").textContent=error.message;if(!data.session)return $("er").textContent="Confirmez votre e-mail, puis connectez-vous.";await load();close_()};
 $("in").onclick=()=>go("signInWithPassword");$("up").onclick=()=>go("signUp")}
 async function load(){if(!sb)return;user=(await sb.auth.getSession()).data.session?.user;
-const c=await sb.from("config").select();c.data?.forEach(r=>cfg[r.cle]=r.valeur);
+const c=await sb.from("cr_config").select();c.data?.forEach(r=>cfg[r.cle]=r.valeur);
 if(cfg.logo){logo.src=cfg.logo;logo.decode().then(theme,()=>{})}
-if(user){abo=!!(await sb.rpc("abonne")).data;admin=!!(await sb.rpc("is_admin")).data}
+if(user){abo=!!(await sb.rpc("cr_abonne")).data;admin=!!(await sb.rpc("cr_is_admin")).data}
 if(admin&&!$("adm")){const b=document.createElement("button");b.id="adm";b.textContent="⚙️ Administration";b.onclick=adminPage;$("nv").append(b)}}
 pay=function(){alertBox(`<h2>👑 Abonnement</h2><p>Envoyez le montant au :</p>${cfg.moyens.map(m=>`<p>${esc(m[0])} : <b>${esc(m[1])}</b></p>`).join("")}<div class="row"><select id="fo">${cfg.formules.map(f=>`<option value="${esc(f[0])}">${esc(f[0])} : ${esc(f[1])} FCFA</option>`).join("")}</select><input id="ref" placeholder="Référence de la transaction"><button class="m" id="ok2">Envoyer</button></div><p id="er"></p>`);
 $("ok2").onclick=async()=>{if(!user)return account();const reference=$("ref").value.trim();if(!reference)return $("er").textContent="Saisissez la référence.";
-const{error}=await sb.from("paiements").insert({formule:$("fo").value,reference});$("er").textContent=error?"Envoi impossible : "+error.message:"Reçu. Votre accès sera activé après vérification."}};
+const{error}=await sb.from("cr_paiements").insert({formule:$("fo").value,reference});$("er").textContent=error?"Envoi impossible : "+error.message:"Reçu. Votre accès sera activé après vérification."}};
 async function save(d,id){if(!user){account();return}const data={k:d.k,n:d.n,o:d.o};
-const r=await(id?sb.from("creations").update({data}).eq("id",id):sb.from("creations").insert({data})).select().single();
+const r=await(id?sb.from("cr_creations").update({data}).eq("id",id):sb.from("cr_creations").insert({data})).select().single();
 if(r.error){/LIMITE|row-level/.test(r.error.message)?pay():say(r.error.message);return}say("Modèle enregistré dans « Mon espace ».");return r.data.id}
-mine=async function(){$("nv").classList.remove("o");if(!user)return account();const{data,error}=await sb.from("creations").select().order("id",{ascending:false});if(error)return say(error.message);
+mine=async function(){$("nv").classList.remove("o");if(!user)return account();const{data,error}=await sb.from("cr_creations").select().order("id",{ascending:false});if(error)return say(error.message);
 $("M").innerHTML=`<h2>Mon espace</h2><div class="g" id="G">${data.length?"":"Aucun modèle enregistré."}</div>`;
 data.forEach(m=>{const b=document.createElement("div");b.className="t";b.innerHTML="<canvas></canvas>"+esc(K[m.data.k][0]);$("G").append(b);render(b.firstChild,m.data,0);b.onclick=()=>edit(structuredClone(m.data),m.id)})};
-async function adminPage(){$("nv").classList.remove("o");const{data=[]}=await sb.from("paiements").select().eq("statut","attente");const txt=a=>esc(a.map(l=>l.join(";")).join("\n"));
+async function adminPage(){$("nv").classList.remove("o");const{data=[]}=await sb.from("cr_paiements").select().eq("statut","attente");const txt=a=>esc(a.map(l=>l.join(";")).join("\n"));
 $("M").innerHTML=`<h2>Administration</h2><h3>Paiements à vérifier</h3>${data.map(p=>`<p>${esc(p.formule)} · réf. <b>${esc(p.reference)}</b> <button data-v="${p.id}">Valider</button> <button data-r="${p.id}">Refuser</button></p>`).join("")||"<p>Aucun.</p>"}<h3>Formules (nom;prix;jours)</h3><textarea id="af" rows="5" cols="30">${txt(cfg.formules)}</textarea><h3>Moyens de paiement (nom;numéro)</h3><textarea id="am" rows="4" cols="30">${txt(cfg.moyens)}</textarea><p><button class="m" id="as">Enregistrer</button></p><h3>Logo</h3><input type="file" id="al2" accept="image/*">`;
-const put2=async(cle,valeur)=>{const{error}=await sb.from("config").upsert({cle,valeur});if(error)say(error.message);else{cfg[cle]=valeur;say("Enregistré.")}};
+const put2=async(cle,valeur)=>{const{error}=await sb.from("cr_config").upsert({cle,valeur});if(error)say(error.message);else{cfg[cle]=valeur;say("Enregistré.")}};
 const rows=id=>$(id).value.split("\n").filter(l=>l.trim()).map(l=>l.split(";"));
 $("as").onclick=async()=>{await put2("formules",rows("af"));await put2("moyens",rows("am"))};
 $("M").querySelectorAll("[data-v],[data-r]").forEach(b=>b.onclick=async()=>{const p=data.find(q=>q.id==(b.dataset.v||b.dataset.r)),f=cfg.formules.find(f=>f[0]==p.formule);if(b.dataset.v&&!f)return say("Formule inconnue.");
-const{error}=await sb.from("paiements").update(b.dataset.v?{statut:"valide",expire:new Date(Date.now()+f[2]*864e5).toISOString()}:{statut:"refuse"}).eq("id",p.id);error?say(error.message):adminPage()});
+const{error}=await sb.from("cr_paiements").update(b.dataset.v?{statut:"valide",expire:new Date(Date.now()+f[2]*864e5).toISOString()}:{statut:"refuse"}).eq("id",p.id);error?say(error.message):adminPage()});
 $("al2").onchange=e=>{const i=new Image();i.onload=async()=>{const c=document.createElement("canvas"),k=Math.min(1,480/i.width);c.width=i.width*k;c.height=i.height*k;const x=c.getContext("2d");x.fillStyle="#fff";x.fillRect(0,0,c.width,c.height);x.drawImage(i,0,0,c.width,c.height);await put2("logo",c.toDataURL("image/jpeg",.85));logo.src=cfg.logo;logo.decode().then(theme)};i.src=URL.createObjectURL(e.target.files[0])}}
 const note="Votre e-mail, vos modèles et vos références de paiement sont enregistrés chez Supabase. Aucun cookie publicitaire. Les polices viennent de Google Fonts.";
 legal=()=>alertBox(`<h2>Conditions d’utilisation</h2><p>Vous êtes responsable de vos contenus. Les modèles payants exigent un abonnement. Les designs appartiennent à EFX CARD.</p><h2>Confidentialité</h2><p>${note}</p>`);
